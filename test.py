@@ -5,6 +5,7 @@ import os
 load_dotenv() 
 # config = dotenv_values('.env')
 # print(config['GEMINI_API_KEY'])
+
 geminiApiKey = os.getenv('GEMINI_API_KEY')
 geminiModel = os.getenv('LLM_MODEL')
 

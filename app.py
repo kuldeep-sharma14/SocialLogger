@@ -1,39 +1,31 @@
 from google import genai
 from dotenv import load_dotenv
 from google.genai import types
+# from dotenv import dotenv_values
 import os
-from google.genai import types
-from pydantic import BaseModel
+load_dotenv() 
+# config = dotenv_values('.env')
+# print(config['GEMINI_API_KEY'])
 
-load_dotenv()
+geminiApiKey = os.getenv('GEMINI_API_KEY')
+geminiModel = os.getenv('LLM_MODEL')
+systemPrompt = os.getenv('LLM_PROMPT')
 
-class Recipe(BaseModel):
-    recipe_name: str
-    ingredients: list[str]
-
-GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
-LLM_MODEL = os.getenv('LLM_MODEL')
-SYSTEM_PROMPT = os.getenv('SYSTEM_PROMPT')
-
-
-client = genai.Client(api_key=GEMINI_API_KEY)
-LLM_CONFIG = types.GenerateContentConfig(
-    system_instruction=SYSTEM_PROMPT
+client = genai.Client(api_key = geminiApiKey)
+systemInstruction = types.GenerateContentConfig(
+    system_instruction=systemPrompt
 )
 
-
 while True:
-    user_query = input('Please Ask Question...')
-    if user_query == 'exit':
-        break
+    userQuery = input('Please Enter Your Query = ')
+    
     response = client.models.generate_content(
-        # config=LLM_CONFIG,
-         config={
-            "response_mime_type": "application/json",
-            "response_schema": list[Recipe],
-        },
-        model=LLM_MODEL, 
-        contents=user_query
-    )
+            config=systemInstruction,
+            model = geminiModel,
+            contents = userQuery,
+        )
+    
+    if userQuery == 'exit':
+        break
+    
     print(response.text)
-
